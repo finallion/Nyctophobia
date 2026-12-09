@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:multiface_growth",
+  "config": {
+    "block": "minecraft:sculk_vein",
+    "can_be_placed_on": [
+      "minecraft:stone",
+      "minecraft:deepslate",
+      "minecraft:cobbled_deepslate",
+      "minecraft:tuff",
+      "minecraft:smooth_basalt",
+      "minecraft:basalt",
+      "minecraft:granite",
+      "minecraft:diorite",
+      "minecraft:andesite"
+    ],
+    "can_place_on_ceiling": true,
+    "can_place_on_floor": true,
+    "can_place_on_wall": true,
+    "search_range": 12
+  }
+}
