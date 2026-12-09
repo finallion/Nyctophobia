@@ -7,6 +7,12 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3i;
+import net.minecraft.util.math.intprovider.ConstantIntProvider;
+import net.minecraft.world.Heightmap;
+import net.minecraft.world.gen.YOffset;
+import net.minecraft.world.gen.blockpredicate.BlockPredicate;
 import net.minecraft.world.gen.feature.*;
 import net.minecraft.world.gen.placementmodifier.*;
 
@@ -77,6 +83,40 @@ public class NPlacedFeatures {
     public static final RegistryKey<PlacedFeature> LARGE_BENT_SPRUCE_TREE_01 = of("large_bent_spruce_tree_01");
     public static final RegistryKey<PlacedFeature> LARGE_BENT_SPRUCE_TREE_02_STRIPPED = of("large_bent_spruce_tree_stripped_02");
     public static final RegistryKey<PlacedFeature> LARGE_BENT_SPRUCE_TREE_02 = of("large_bent_spruce_tree_02");
+
+    public static final RegistryKey<PlacedFeature> LIGHTLESS_DEPTHS_TUFF = of("lightless_depths_tuff");
+    public static final RegistryKey<PlacedFeature> LIGHTLESS_DEPTHS_FLOOR = of("lightless_depths_floor");
+    public static final RegistryKey<PlacedFeature> LIGHTLESS_DEPTHS_COBWEB = of("lightless_depths_cobweb");
+    public static final RegistryKey<PlacedFeature> LIGHTLESS_DEPTHS_LAKE = of("lightless_depths_lake");
+    public static final RegistryKey<PlacedFeature> LIGHTLESS_DEPTHS_SMOOTH_BASALT = of("lightless_depths_smooth_basalt");
+    public static final RegistryKey<PlacedFeature> LIGHTLESS_DEPTHS_DEEPSLATE = of("lightless_depths_deepslate");
+    public static final RegistryKey<PlacedFeature> LIGHTLESS_DEPTHS_BASALT_PILLAR = of("lightless_depths_basalt_pillar");
+    public static final RegistryKey<PlacedFeature> LIGHTLESS_DEPTHS_SCULK = of("lightless_depths_sculk");
+    public static final RegistryKey<PlacedFeature> LIGHTLESS_DEPTHS_SCULK_VEIN = of("lightless_depths_sculk_vein");
+    public static final RegistryKey<PlacedFeature> BONE_PITS_CALCITE = of("bone_pits_calcite");
+    public static final RegistryKey<PlacedFeature> BONE_PITS_TUFF = of("bone_pits_tuff");
+    public static final RegistryKey<PlacedFeature> BONE_PITS_FOSSIL = of("bone_pits_fossil");
+    public static final RegistryKey<PlacedFeature> BONE_PITS_FLOOR = of("bone_pits_floor");
+    public static final RegistryKey<PlacedFeature> BONE_PITS_CEILING = of("bone_pits_ceiling");
+    public static final RegistryKey<PlacedFeature> BONE_PITS_BONE_COLUMN = of("bone_pits_bone_column");
+    public static final RegistryKey<PlacedFeature> BONE_PITS_BONE_STUMP = of("bone_pits_bone_stump");
+    public static final RegistryKey<PlacedFeature> BONE_PITS_BONE_HEAP = of("bone_pits_bone_heap");
+    public static final RegistryKey<PlacedFeature> BONE_PITS_GIANT_SKELETON = of("bone_pits_giant_skeleton");
+    public static final RegistryKey<PlacedFeature> BONE_PITS_GIANT_SKELETON_DIAMONDS = of("bone_pits_giant_skeleton_diamonds");
+    public static final RegistryKey<PlacedFeature> ROOT_CELLAR_CEILING = of("root_cellar_ceiling");
+    public static final RegistryKey<PlacedFeature> ROOT_CELLAR_FLOOR = of("root_cellar_floor");
+    public static final RegistryKey<PlacedFeature> ROOT_CELLAR_HANGING_ROOTS = of("root_cellar_hanging_roots");
+    public static final RegistryKey<PlacedFeature> ROOT_CELLAR_ROOT_COLUMN = of("root_cellar_root_column");
+    public static final RegistryKey<PlacedFeature> DROWNED_GROTTO_GRAVEL = of("drowned_grotto_gravel");
+    public static final RegistryKey<PlacedFeature> DROWNED_GROTTO_CORAL = of("drowned_grotto_coral");
+    public static final RegistryKey<PlacedFeature> DROWNED_GROTTO_CORAL_FAN = of("drowned_grotto_coral_fan");
+    public static final RegistryKey<PlacedFeature> DROWNED_GROTTO_WATER_PLANTS = of("drowned_grotto_water_plants");
+
+    private static final int SCAN_STEPS = 12;
+    private static final int SUBMERGED_SCAN_STEPS = 16;
+    private static final YOffset CAVE_FLOOR = YOffset.fixed(-16);
+    // Vanilla fossils sink 15 to 24 blocks, so the template ground layer lands 0 to 9 blocks below the cave floor.
+    private static final int GIANT_SKELETON_LIFT = 10;
 
 
     public static PlacedFeature placeFeature(
@@ -250,5 +290,118 @@ public class NPlacedFeatures {
         entries.add(ANCIENT_DEAD_REEF_VEGETATION_PLACED, placeFeature(entries, ANCIENT_DEAD_REEF_VEGETATION, NoiseBasedCountPlacementModifier.of(20, 400.0D, 0.0D), SquarePlacementModifier.of(), PlacedFeatures.OCEAN_FLOOR_WG_HEIGHTMAP, BiomePlacementModifier.of()));
         entries.add(ANCIENT_DEAD_REEF_WATER_VEGETATION_PLACED, placeFeature(entries, ANCIENT_DEAD_REEF_VEGETATION, NoiseBasedCountPlacementModifier.of(20, 200.0D, 0.0D), SquarePlacementModifier.of(), PlacedFeatures.OCEAN_FLOOR_HEIGHTMAP, BiomePlacementModifier.of()));
         entries.add(DEEP_DARK_FOREST_VEGETATION_PLACED, placeFeature(entries, DEEP_DARK_FOREST_VEGETATION, PlacedFeatures.createCountExtraModifier(16, 0.1F, 1), SquarePlacementModifier.of(), SurfaceWaterDepthFilterPlacementModifier.of(0), PlacedFeatures.OCEAN_FLOOR_HEIGHTMAP, BiomePlacementModifier.of()));
+
+        populateCaveFeatures(entries);
+    }
+
+    private static void populateCaveFeatures(NRegistryContext<PlacedFeature> entries) {
+        YOffset bottom = YOffset.getBottom();
+        YOffset top64 = YOffset.fixed(64);
+        YOffset deepMax = YOffset.fixed(96);
+
+        entries.add(LIGHTLESS_DEPTHS_TUFF, placeFeature(entries, NConfiguredFeatures.LIGHTLESS_DEPTHS_TUFF, oreModifiers(4, bottom, YOffset.fixed(16))));
+        entries.add(LIGHTLESS_DEPTHS_FLOOR, placeFeature(entries, NConfiguredFeatures.LIGHTLESS_DEPTHS_FLOOR, scanModifiers(30, bottom, top64, Direction.DOWN, 1)));
+        entries.add(LIGHTLESS_DEPTHS_COBWEB, placeFeature(entries, NConfiguredFeatures.LIGHTLESS_DEPTHS_COBWEB, scanModifiers(40, bottom, top64, Direction.UP, -1)));
+        entries.add(LIGHTLESS_DEPTHS_LAKE, placeFeature(entries, NConfiguredFeatures.LIGHTLESS_DEPTHS_LAKE, lakeModifiers(2, bottom, top64)));
+        entries.add(LIGHTLESS_DEPTHS_SMOOTH_BASALT, placeFeature(entries, NConfiguredFeatures.LIGHTLESS_DEPTHS_SMOOTH_BASALT, oreModifiers(8, bottom, top64)));
+        entries.add(LIGHTLESS_DEPTHS_DEEPSLATE, placeFeature(entries, NConfiguredFeatures.LIGHTLESS_DEPTHS_DEEPSLATE, oreModifiers(6, YOffset.fixed(0), top64)));
+        entries.add(LIGHTLESS_DEPTHS_BASALT_PILLAR, placeFeature(entries, NConfiguredFeatures.LIGHTLESS_DEPTHS_BASALT_PILLAR, scanModifiers(4, bottom, top64, Direction.DOWN, 1)));
+        entries.add(LIGHTLESS_DEPTHS_SCULK, placeFeature(entries, NConfiguredFeatures.LIGHTLESS_DEPTHS_SCULK, scanModifiers(12, bottom, top64, Direction.DOWN, 1)));
+        entries.add(LIGHTLESS_DEPTHS_SCULK_VEIN, placeFeature(entries, NConfiguredFeatures.LIGHTLESS_DEPTHS_SCULK_VEIN, oreModifiers(48, bottom, top64)));
+
+        entries.add(BONE_PITS_CALCITE, placeFeature(entries, NConfiguredFeatures.BONE_PITS_CALCITE, oreModifiers(6, CAVE_FLOOR, deepMax)));
+        entries.add(BONE_PITS_TUFF, placeFeature(entries, NConfiguredFeatures.BONE_PITS_TUFF, oreModifiers(4, CAVE_FLOOR, deepMax)));
+        entries.add(BONE_PITS_FOSSIL, placeFeature(entries, NConfiguredFeatures.BONE_PITS_FOSSIL, oreModifiers(4, CAVE_FLOOR, deepMax)));
+        entries.add(BONE_PITS_FLOOR, placeFeature(entries, NConfiguredFeatures.BONE_PITS_FLOOR, scanModifiers(40, CAVE_FLOOR, deepMax, Direction.DOWN, 1)));
+        entries.add(BONE_PITS_CEILING, placeFeature(entries, NConfiguredFeatures.BONE_PITS_CEILING, scanModifiers(20, CAVE_FLOOR, deepMax, Direction.UP, -1)));
+
+        entries.add(BONE_PITS_BONE_COLUMN, placeFeature(entries, NConfiguredFeatures.BONE_PITS_BONE_COLUMN, scanModifiers(192, CAVE_FLOOR, deepMax, Direction.UP, -1)));
+        entries.add(BONE_PITS_BONE_STUMP, placeFeature(entries, NConfiguredFeatures.BONE_PITS_BONE_STUMP, scanModifiers(64, CAVE_FLOOR, deepMax, Direction.DOWN, 1)));
+        entries.add(BONE_PITS_BONE_HEAP, placeFeature(entries, NConfiguredFeatures.BONE_PITS_BONE_HEAP, scanModifiers(64, CAVE_FLOOR, deepMax, Direction.DOWN, 1)));
+        // Both ranges get the same tries per Y level: 32 over 65 levels, 16 over 32 levels.
+        entries.add(BONE_PITS_GIANT_SKELETON, placeFeature(entries, NConfiguredFeatures.BONE_PITS_GIANT_SKELETON, giantSkeletonModifiers(32, YOffset.fixed(0), top64)));
+        entries.add(BONE_PITS_GIANT_SKELETON_DIAMONDS, placeFeature(entries, NConfiguredFeatures.BONE_PITS_GIANT_SKELETON_DIAMONDS, giantSkeletonModifiers(16, YOffset.fixed(-32), YOffset.fixed(-1))));
+
+        entries.add(ROOT_CELLAR_CEILING, placeFeature(entries, NConfiguredFeatures.ROOT_CELLAR_CEILING, scanModifiers(125, YOffset.fixed(0), YOffset.fixed(160), Direction.UP, -1)));
+        entries.add(ROOT_CELLAR_FLOOR, placeFeature(entries, NConfiguredFeatures.ROOT_CELLAR_FLOOR, scanModifiers(125, YOffset.fixed(0), YOffset.fixed(160), Direction.DOWN, 1)));
+        entries.add(ROOT_CELLAR_HANGING_ROOTS, placeFeature(entries, NConfiguredFeatures.ROOT_CELLAR_HANGING_ROOTS, scanModifiers(128, YOffset.fixed(0), YOffset.fixed(160), Direction.UP, -1)));
+        entries.add(ROOT_CELLAR_ROOT_COLUMN, placeFeature(entries, NConfiguredFeatures.ROOT_CELLAR_ROOT_COLUMN, scanModifiers(48, YOffset.fixed(0), YOffset.fixed(160), Direction.UP, -1)));
+
+        entries.add(DROWNED_GROTTO_GRAVEL, placeFeature(entries, NConfiguredFeatures.DROWNED_GROTTO_GRAVEL, oreModifiers(10, bottom, top64)));
+        entries.add(DROWNED_GROTTO_CORAL, placeFeature(entries, ANCIENT_DEAD_REEF_VEGETATION, submergedModifiers(128, bottom, top64)));
+        entries.add(DROWNED_GROTTO_CORAL_FAN, placeFeature(entries, NConfiguredFeatures.DROWNED_GROTTO_CORAL_FAN, submergedModifiers(256, bottom, top64)));
+        entries.add(DROWNED_GROTTO_WATER_PLANTS, placeFeature(entries, NConfiguredFeatures.DROWNED_GROTTO_WATER_PLANTS, submergedModifiers(192, bottom, top64)));
+    }
+
+    private static PlacementModifier[] oreModifiers(int count, YOffset minY, YOffset maxY) {
+        return new PlacementModifier[]{
+                CountPlacementModifier.of(count),
+                SquarePlacementModifier.of(),
+                HeightRangePlacementModifier.uniform(minY, maxY),
+                BiomePlacementModifier.of()
+        };
+    }
+
+    private static PlacementModifier[] scanModifiers(
+            int count,
+            YOffset minY,
+            YOffset maxY,
+            Direction direction,
+            int offset
+    ) {
+        return new PlacementModifier[]{
+                CountPlacementModifier.of(count),
+                SquarePlacementModifier.of(),
+                HeightRangePlacementModifier.uniform(minY, maxY),
+                EnvironmentScanPlacementModifier.of(direction, BlockPredicate.solid(), BlockPredicate.IS_AIR, SCAN_STEPS),
+                RandomOffsetPlacementModifier.vertically(ConstantIntProvider.create(offset)),
+                BiomePlacementModifier.of()
+        };
+    }
+
+    private static PlacementModifier[] lakeModifiers(int count, YOffset minY, YOffset maxY) {
+        return new PlacementModifier[]{
+                CountPlacementModifier.of(count),
+                SquarePlacementModifier.of(),
+                HeightRangePlacementModifier.uniform(minY, maxY),
+                EnvironmentScanPlacementModifier.of(Direction.DOWN, BlockPredicate.solid(), BlockPredicate.IS_AIR, SCAN_STEPS),
+                SurfaceThresholdFilterPlacementModifier.of(Heightmap.Type.OCEAN_FLOOR_WG, Integer.MIN_VALUE, -5),
+                BiomePlacementModifier.of()
+        };
+    }
+
+    private static PlacementModifier[] giantSkeletonModifiers(int count, YOffset minY, YOffset maxY) {
+        return new PlacementModifier[]{
+                CountPlacementModifier.of(count),
+                SquarePlacementModifier.of(),
+                HeightRangePlacementModifier.uniform(minY, maxY),
+                EnvironmentScanPlacementModifier.of(Direction.DOWN, BlockPredicate.solid(), BlockPredicate.IS_AIR, SCAN_STEPS),
+                RandomOffsetPlacementModifier.vertically(ConstantIntProvider.create(1)),
+                BlockFilterPlacementModifier.of(BlockPredicate.allOf(
+                        openAir(0, 3, 0),
+                        openAir(0, 6, 0)
+                )),
+                BiomePlacementModifier.of(),
+                RandomOffsetPlacementModifier.vertically(ConstantIntProvider.create(GIANT_SKELETON_LIFT))
+        };
+    }
+
+    private static BlockPredicate openAir(int x, int y, int z) {
+        return BlockPredicate.matchingBlocks(new Vec3i(x, y, z), Blocks.AIR, Blocks.CAVE_AIR);
+    }
+
+    private static PlacementModifier[] submergedModifiers(int count, YOffset minY, YOffset maxY) {
+        BlockPredicate water = BlockPredicate.matchingBlocks(Blocks.WATER);
+        BlockPredicate airOrWater = BlockPredicate.anyOf(BlockPredicate.IS_AIR, water);
+
+        return new PlacementModifier[]{
+                CountPlacementModifier.of(count),
+                SquarePlacementModifier.of(),
+                HeightRangePlacementModifier.uniform(minY, maxY),
+                EnvironmentScanPlacementModifier.of(Direction.DOWN, BlockPredicate.solid(), airOrWater, SUBMERGED_SCAN_STEPS),
+                RandomOffsetPlacementModifier.vertically(ConstantIntProvider.create(1)),
+                BlockFilterPlacementModifier.of(water),
+                BiomePlacementModifier.of()
+        };
     }
 }
