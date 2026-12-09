@@ -6,6 +6,10 @@
   "biome.nyctophobia.deep_dark_forest": "Дремучий тёмный лес",
   "biome.nyctophobia.marshlands": "Топи",
   "biome.nyctophobia.burnt_forest": "Выжженный лес",
+  "biome.nyctophobia.lightless_depths": "Беспросветные глубины",
+  "biome.nyctophobia.bone_pits": "Костяные ямы",
+  "biome.nyctophobia.root_cellar": "Корневой погреб",
+  "biome.nyctophobia.drowned_grotto": "Затопленный грот",
   "commands.nyctophobia.fog.on": "Туман Nyctophobia включён.",
   "commands.nyctophobia.fog.off": "Туман Nyctophobia отключён."
 }
