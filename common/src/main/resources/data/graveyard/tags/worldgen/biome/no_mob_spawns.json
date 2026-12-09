@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "nyctophobia:root_cellar",
+      "required": false
+    },
+    {
+      "id": "nyctophobia:drowned_grotto",
+      "required": false
+    }
+  ]
+}

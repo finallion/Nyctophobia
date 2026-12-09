@@ -24,6 +24,8 @@ public class NyctophobiaConfig implements Config {
              A full list of all the biomes can be found here https:minecraft.fandom.com/wiki/Biome#Biome_IDs.
              A biome from another mod needs its full id, for example "biomesoplenty:bayou".
              Configure fog density and fog height.
+             The cave biomes lightless_depths, bone_pits, root_cellar and drowned_grotto ignore replaceableBiomes.
+             Set canGenerate to turn a cave biome on or off.
              
             """)
 
@@ -81,10 +83,19 @@ public class NyctophobiaConfig implements Config {
         biomeConfigEntries.putIfAbsent("marshlands", BiomeConfigEntry.of(Arrays.asList("mangrove_swamp", "birch_forest")));
         biomeConfigEntries.putIfAbsent("burnt_forest", BiomeConfigEntry.of(Arrays.asList("old_growth_pine_taiga", "old_growth_spruce_taiga", "windswept_hills")));
 
+        biomeConfigEntries.putIfAbsent("lightless_depths", BiomeConfigEntry.of(new ArrayList<>()));
+        biomeConfigEntries.putIfAbsent("bone_pits", BiomeConfigEntry.of(new ArrayList<>()));
+        biomeConfigEntries.putIfAbsent("root_cellar", BiomeConfigEntry.of(new ArrayList<>()));
+        biomeConfigEntries.putIfAbsent("drowned_grotto", BiomeConfigEntry.of(new ArrayList<>()));
+
         biomeFogConfigEntries.putIfAbsent("haunted_forest_fog", BiomeFogConfigEntry.of(0.35F, 63, 148));
         biomeFogConfigEntries.putIfAbsent("haunted_lakes_fog", BiomeFogConfigEntry.of(0.3F, 63, 128));
         biomeFogConfigEntries.putIfAbsent("eroded_haunted_forest_fog", BiomeFogConfigEntry.of(0.35F, 93, 160));
         biomeFogConfigEntries.putIfAbsent("marshlands_fog", BiomeFogConfigEntry.of(0.25F, 55, 110));
+        biomeFogConfigEntries.putIfAbsent("lightless_depths_fog", BiomeFogConfigEntry.of(0.08F, -64, 320));
+        biomeFogConfigEntries.putIfAbsent("bone_pits_fog", BiomeFogConfigEntry.of(0.25F, -64, 320));
+        biomeFogConfigEntries.putIfAbsent("root_cellar_fog", BiomeFogConfigEntry.of(0.3F, -64, 320));
+        biomeFogConfigEntries.putIfAbsent("drowned_grotto_fog", BiomeFogConfigEntry.of(0.3F, -64, 320));
 
         migrate();
 

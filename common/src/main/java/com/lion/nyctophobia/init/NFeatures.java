@@ -1,6 +1,8 @@
 package com.lion.nyctophobia.init;
 
 import com.lion.nyctophobia.platform.RegistryHelper;
+import com.lion.nyctophobia.world.features.caveFeatures.BoneHeapFeature;
+import com.lion.nyctophobia.world.features.caveFeatures.BraidedRootsFeature;
 import com.lion.nyctophobia.world.features.surfaceFeatures.*;
 import com.lion.nyctophobia.world.features.surfaceFeatures.coralFeatures.DeadCoralClawFeature;
 import com.lion.nyctophobia.world.features.surfaceFeatures.coralFeatures.DeadCoralMushroomFeature;
@@ -43,6 +45,8 @@ public class NFeatures {
     public static final Supplier<Feature<NoneFeatureConfiguration>> SOUL_LIGHT_FEATURE = registerFeature("soul_light_feature", () -> new SoulLightFeature(NoneFeatureConfiguration.CODEC));
     public static final Supplier<Feature<NoneFeatureConfiguration>> FLOATING_CANDLE_FEATURE = registerFeature("floating_candle_feature", () -> new FloatingCandleFeature(NoneFeatureConfiguration.CODEC));
     public static final Supplier<Feature<NoneFeatureConfiguration>> MARSH_ROOTS_FEATURE = registerFeature("marsh_roots_feature", () -> new MarshRootsFeature(NoneFeatureConfiguration.CODEC));
+    public static final Supplier<Feature<NoneFeatureConfiguration>> BRAIDED_ROOTS_FEATURE = registerFeature("braided_roots_feature", () -> new BraidedRootsFeature(NoneFeatureConfiguration.CODEC));
+    public static final Supplier<Feature<NoneFeatureConfiguration>> BONE_HEAP_FEATURE = registerFeature("bone_heap_feature", () -> new BoneHeapFeature(NoneFeatureConfiguration.CODEC));
     public static final Supplier<Feature<NoneFeatureConfiguration>> MARSH_POOL_FEATURE = registerFeature("marsh_pool_feature", () -> new MarshPoolFeature(NoneFeatureConfiguration.CODEC));
     public static final Supplier<Feature<NoneFeatureConfiguration>> MARSH_THICKET_FEATURE = registerFeature("marsh_thicket_feature", () -> new MarshThicketFeature(NoneFeatureConfiguration.CODEC));
     public static final Supplier<Feature<NoneFeatureConfiguration>> FALLEN_TREE_FEATURE = registerFeature("fallen_tree_feature", () -> new FallenTreeFeature(NoneFeatureConfiguration.CODEC));
