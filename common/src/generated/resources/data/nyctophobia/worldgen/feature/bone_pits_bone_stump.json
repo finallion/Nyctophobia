@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:block_column",
+  "allowed_placement": {
+    "type": "minecraft:matching_blocks",
+    "blocks": [
+      "minecraft:air",
+      "minecraft:cave_air"
+    ],
+    "offset": [
+      0,
+      -1,
+      0
+    ]
+  },
+  "direction": "up",
+  "layers": [
+    {
+      "height": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 3,
+        "min_inclusive": 1
+      },
+      "provider": {
+        "id": "minecraft:bone_block",
+        "properties": {
+          "axis": "y"
+        }
+      }
+    }
+  ],
+  "prioritize_tip": false
+}

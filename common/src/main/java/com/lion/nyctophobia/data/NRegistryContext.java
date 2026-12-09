@@ -6,6 +6,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.carver.WorldCarver;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
@@ -27,6 +28,10 @@ public final class NRegistryContext<T> {
 
     public HolderGetter<PlacedFeature> placedFeatures() {
         return context.lookup(Registries.PLACED_FEATURE);
+    }
+
+    public HolderGetter<Block> blocks() {
+        return context.lookup(Registries.BLOCK);
     }
 
     public HolderGetter<Biome> biomes() {

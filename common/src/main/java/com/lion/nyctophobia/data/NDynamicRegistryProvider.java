@@ -18,6 +18,7 @@ public class NDynamicRegistryProvider extends FabricDynamicRegistryProvider {
 
     @Override
     public void configure(HolderLookup.Provider registries, Entries entries) {
+        entries.addAll(registries.lookupOrThrow(Registries.PROCESSOR_LIST));
         entries.addAll(registries.lookupOrThrow(Registries.FEATURE));
         entries.addAll(registries.lookupOrThrow(Registries.PLACED_FEATURE));
         entries.addAll(registries.lookupOrThrow(Registries.MATERIAL_RULE));

@@ -2,6 +2,8 @@ package com.lion.nyctophobia.init;
 
 import com.google.common.base.Suppliers;
 import com.lion.nyctophobia.platform.RegistryHelper;
+import com.lion.nyctophobia.world.features.caveFeatures.BoneHeapFeature;
+import com.lion.nyctophobia.world.features.caveFeatures.BraidedRootsFeature;
 import com.lion.nyctophobia.world.features.surfaceFeatures.*;
 import com.lion.nyctophobia.world.features.surfaceFeatures.coralFeatures.DeadCoralClawFeature;
 import com.lion.nyctophobia.world.features.surfaceFeatures.coralFeatures.DeadCoralMushroomFeature;
@@ -39,6 +41,8 @@ public class NFeatures {
     public static final Supplier<SoulLightFeature> SOUL_LIGHT_FEATURE = registerInstance("soul_light_feature", () -> new SoulLightFeature());
     public static final Supplier<FloatingCandleFeature> FLOATING_CANDLE_FEATURE = registerInstance("floating_candle_feature", () -> new FloatingCandleFeature());
     public static final Supplier<MarshRootsFeature> MARSH_ROOTS_FEATURE = registerInstance("marsh_roots_feature", () -> new MarshRootsFeature());
+    public static final Supplier<BraidedRootsFeature> BRAIDED_ROOTS_FEATURE = registerInstance("braided_roots_feature", () -> new BraidedRootsFeature());
+    public static final Supplier<BoneHeapFeature> BONE_HEAP_FEATURE = registerInstance("bone_heap_feature", () -> new BoneHeapFeature());
     public static final Supplier<MarshPoolFeature> MARSH_POOL_FEATURE = registerInstance("marsh_pool_feature", () -> new MarshPoolFeature());
     public static final Supplier<MarshThicketFeature> MARSH_THICKET_FEATURE = registerInstance("marsh_thicket_feature", () -> new MarshThicketFeature());
     public static final Supplier<FallenTreeFeature> FALLEN_TREE_FEATURE = registerInstance("fallen_tree_feature", () -> new FallenTreeFeature());

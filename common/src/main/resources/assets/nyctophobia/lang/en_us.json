@@ -6,6 +6,10 @@
   "biome.nyctophobia.deep_dark_forest": "Deep Dark Forest",
   "biome.nyctophobia.marshlands": "Marshlands",
   "biome.nyctophobia.burnt_forest": "Burnt Forest",
+  "biome.nyctophobia.lightless_depths": "Lightless Depths",
+  "biome.nyctophobia.bone_pits": "Bone Pits",
+  "biome.nyctophobia.root_cellar": "Root Cellar",
+  "biome.nyctophobia.drowned_grotto": "Drowned Grotto",
   "commands.nyctophobia.fog.on": "Nyctophobia fog enabled.",
   "commands.nyctophobia.fog.off": "Nyctophobia fog disabled."
 }

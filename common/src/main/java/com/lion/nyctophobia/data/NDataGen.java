@@ -3,6 +3,7 @@ package com.lion.nyctophobia.data;
 import com.lion.nyctophobia.init.NBiomes;
 import com.lion.nyctophobia.init.NConfiguredFeatures;
 import com.lion.nyctophobia.init.NPlacedFeatures;
+import com.lion.nyctophobia.init.NProcessorLists;
 import com.lion.nyctophobia.world.surfacerules.NSurfaceRules;
 import net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
@@ -20,6 +21,7 @@ public class NDataGen implements DataGeneratorEntrypoint {
 
     @Override
     public void buildRegistry(RegistrySetBuilder builder) {
+        builder.add(Registries.PROCESSOR_LIST, context -> NProcessorLists.populate(new NRegistryContext<>(context)));
         builder.add(Registries.FEATURE, context -> {
             NRegistryContext<Feature> entries = new NRegistryContext<>(context);
             NConfiguredFeatures.populate(entries);
